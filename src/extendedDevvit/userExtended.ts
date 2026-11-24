@@ -1,4 +1,5 @@
 import { context, User } from "@devvit/web/server";
+import { T2 } from "@devvit/web/shared";
 import { UserAboutResponse } from "@devvit/protos/types/devvit/plugin/redditapi/users/users_msg.js";
 import { getExtendedDevvit } from "./extendedDevvit.js";
 
@@ -22,7 +23,7 @@ export interface UserExtended {
     commentKarma: number;
     displayName?: string;
     hasVerifiedEmail: boolean;
-    id: string;
+    id: T2;
     isAdmin: boolean;
     isGold: boolean;
     isModerator: boolean;
@@ -53,31 +54,25 @@ export async function getUserExtended (username: string): Promise<UserExtended |
         username: rawUserData.data.name ?? "",
         userDescription: rawUserData.data.subreddit?.publicDescription,
         isSuspended: rawUserData.data.isSuspended ?? false,
-    };
+    } satisfies UserExtended;
 
     return userExtendedVal;
 }
 
-export async function getUserExtendedFromUser (user: User): Promise<UserExtended> {
-    try {
-        const userExtended = await getUserExtended(user.username);
-        if (userExtended) {
-            return userExtended;
-        }
-    } catch {
-        //
-    }
-
+export function getUserExtendedFromUser (user: User): UserExtended {
     return {
         createdAt: user.createdAt,
         commentKarma: user.commentKarma,
         hasVerifiedEmail: user.hasVerifiedEmail,
         id: user.id,
         isAdmin: user.isAdmin,
-        isGold: false,
-        isModerator: false,
+        isGold: user.hasRedditPremium,
+        isModerator: user.isModerator,
         linkKarma: user.linkKarma,
         nsfw: user.nsfw,
         username: user.username,
+        displayName: user.displayName,
+        userDescription: user.about,
+        isSuspended: false,
     };
 }

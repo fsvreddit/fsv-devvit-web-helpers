@@ -127,7 +127,7 @@ export async function expireKeyAt (key: string, expireAt: Date) {
     if (secondsUntil > 0) {
         await redis.expire(key, secondsUntil);
     } else {
-        throw new Error(`Expire time ${expireAt.toISOString()} is in the past`);
+        await redis.expire(key, 5);
     }
 }
 
